@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<style>
+.g-ele { grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: 64px minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "k k k" "t t a" "h n o"; }
+.p-k { grid-area: k; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.p-k > div { background: var(--panneau); border: 1px solid var(--trait); border-radius: 3px; padding: 8px 10px; opacity: 0; animation: entre .5s forwards; }
+.p-tab { grid-area: t; } .p-an { grid-area: a; } .p-chaleur { grid-area: h; } .p-nuage { grid-area: n; } .p-heure { grid-area: o; }
+.plage52 { display: inline-block; width: 60px; height: 2px; background: var(--trait2); position: relative; vertical-align: middle; }
+.plage52 i { position: absolute; top: -2px; width: 2px; height: 6px; background: var(--blanc); }
+</style>
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="grille g-ele">
+  <div class="p-k" id="kpis"></div>
+  <section class="panneau p-tab"><h2><span>La demande et les voyages contre leur propre histoire</span><em>variation contre les mêmes jours un an plus tôt</em></h2><div class="defile" id="table"></div></section>
+  <section class="panneau p-an"><h2><span id="anTitre">Cette année contre l'an dernier</span><em>moyenne sur 7 jours · gris : un an plus tôt</em></h2><canvas id="an"></canvas></section>
+  <section class="panneau p-chaleur"><h2><span>Cinquante-deux semaines</span><em>chaque semaine contre la même un an plus tôt</em></h2><canvas id="chaleur"></canvas></section>
+  <section class="panneau p-nuage"><h2><span>L'année contre la semaine</span><em>depuis janvier × 7 derniers jours</em></h2><canvas id="nuage"></canvas></section>
+  <section class="panneau p-heure"><h2><span>États-Unis, heure par heure</span><em>28 jours · plus clair = plus de demande (UTC)</em></h2><canvas id="heure"></canvas></section>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="commun.js"></script>
+<script src="electricite.js"></script>
+</body>
+</html>

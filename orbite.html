@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="grille carto">
+  <section class="panneau p-liste" id="liste"></section>
+  <section class="panneau p-carte-geo"><div id="geo"></div><div class="graphiques" id="graphiques"></div><div class="coord" id="coord"></div><div class="fiche" id="fiche"></div></section>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="commun.js"></script>
+<script src="carte.js"></script>
+<script src="orbite.js"></script>
+</body>
+</html>

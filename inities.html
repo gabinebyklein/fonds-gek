@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<style>
+.g-ins { grid-template-columns: 1.15fr 1fr 1fr; grid-template-rows: 64px minmax(0, 1.3fr) minmax(0, 1fr); grid-template-areas: "k k k" "t s d" "t j o"; }
+.p-k { grid-area: k; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.p-k > div { background: var(--panneau); border: 1px solid var(--trait); border-radius: 3px; padding: 8px 10px; opacity: 0; animation: entre .5s forwards; }
+.p-table { grid-area: t; } .p-sankey { grid-area: s; } .p-jours { grid-area: j; } .p-sec { grid-area: d; } .p-objet { grid-area: o; }
+.objet { font-size: 11px; line-height: 1.5; color: var(--texte); }
+.objet b { display: block; font-size: 13px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="grille g-ins">
+  <div class="p-k" id="kpis"></div>
+  <section class="panneau p-table"><h2><span>Les plus grosses sommes engagées</span><em>contrats fédéraux américains, 30 derniers jours</em></h2><div class="defile" id="table"></div></section>
+  <section class="panneau p-sankey"><h2><span>Où va l'argent</span><em>agences → bénéficiaires</em></h2><canvas id="sankey"></canvas></section>
+  <section class="panneau p-jours"><h2><span>Engagements par jour</span><em>parmi ces 100 transactions</em></h2><canvas id="jours"></canvas></section>
+  <section class="panneau p-sec"><h2><span>Dirigeants</span><em>achats et ventes de leurs propres actions (SEC, formulaire 4)</em></h2><div class="defile" id="sec"></div></section>
+  <section class="panneau p-objet"><h2><span>Le contrat</span><em id="oSous"></em></h2><div class="objet defile" id="objet"></div></section>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="commun.js"></script>
+<script src="inities.js"></script>
+</body>
+</html>

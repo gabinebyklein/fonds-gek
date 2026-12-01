@@ -1,0 +1,47 @@
+{
+ "ecrites_le": "2026-11-30T22:36:02",
+ "note": "Écrites AVANT de regarder les données (porte 1). Ne jamais modifier une règle après avoir vu son résultat : une variante = une nouvelle hypothèse, comptée au registre.",
+ "protocole": {
+  "recherche": "avant le 1er juillet 2023",
+  "validation": "1er juillet 2023 → 30 juin 2025",
+  "six_mois": "les 182 derniers jours",
+  "n_min_par_periode": 10,
+  "p_hasard_max": 0.05,
+  "tirages": 2000,
+  "juge": "Rendement moyen par trade, frais compris, > 0 dans les trois périodes, au moins 10 trades par période, et le hasard (mêmes décisions mélangées dans le temps) fait aussi bien dans moins de 5 % des cas sur la période de recherche."
+ },
+ "hypotheses": [
+  {
+   "id": "A1",
+   "titre": "La foule du Nasdaq se retourne",
+   "source": "positionnement",
+   "mecanisme": "Quand les spéculateurs sont massivement acheteurs (ou vendeurs) du Nasdaq-100, il reste peu d'acheteurs (de vendeurs) pour pousser plus loin : le mouvement s'essouffle.",
+   "regle": "Chaque rapport CFTC (positions du mardi, publiées le vendredi) : si le net des spéculateurs sur le Nasdaq-100 E-mini est au 90e centile de ses 156 dernières semaines ou plus, vendre le NQ ; au 10e centile ou moins, l'acheter. Entrée à la clôture du 1er jour de bourse 6 jours après le mardi (après publication), sortie 20 jours de bourse plus tard. Pas de nouveau trade tant qu'un trade est ouvert.",
+   "frais_aller_retour_pct": 0.02
+  },
+  {
+   "id": "A2",
+   "titre": "Extrêmes de positionnement, tous contrats",
+   "source": "positionnement",
+   "mecanisme": "Même idée que A1, appliquée aux 28 contrats suivis (actions, taux, devises, matières, crypto) : plus de trades, donc un test plus solide.",
+   "regle": "Règle A1 appliquée à chaque contrat sur son propre future (cours Yahoo), trades regroupés.",
+   "frais_aller_retour_pct": 0.04
+  },
+  {
+   "id": "A3",
+   "titre": "L'attention excessive se paie",
+   "source": "attention",
+   "mecanisme": "Un pic de lectures Wikipédia signale un emballement du grand public ; l'action a souvent déjà bougé et rend une partie de l'excès.",
+   "regle": "Pour chaque société cotée suivie : quand les lectures Wikipédia du jour J dépassent 3 fois la médiane des 28 jours précédents, vendre l'action et acheter le QQQ (même montant) à la clôture de J+1, sortir 5 jours de bourse plus tard. Pas de nouveau trade sur une société tant qu'un trade est ouvert.",
+   "frais_aller_retour_pct": 0.1
+  },
+  {
+   "id": "A4",
+   "titre": "Ormuz se ferme, le pétrole monte",
+   "source": "navires",
+   "mecanisme": "Moins de pétroliers passent Ormuz, moins de pétrole du Golfe arrive : le prix monte.",
+   "regle": "Quand la moyenne des passages à Ormuz sur 7 jours passe sous 60 % de sa moyenne sur 365 jours, acheter le pétrole WTI (CL=F) à la clôture suivante, sortir 20 jours de bourse plus tard. Pas de nouveau trade tant qu'un trade est ouvert.",
+   "frais_aller_retour_pct": 0.04
+  }
+ ]
+}

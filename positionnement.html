@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Positionnement · Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+
+<main class="grille">
+  <section class="tuiles" id="tuiles"></section>
+
+  <section class="panneau p-carte">
+    <h2><span>Carte du positionnement, 52 semaines</span><em>rang des spéculateurs sur 3 ans</em><span class="legende"><i>bas</i><b class="degrade"></b><i>haut</i></span></h2>
+    <canvas id="carte"></canvas>
+  </section>
+
+  <section class="panneau p-multi">
+    <h2><span>Chaque contrat, trois ans</span><em>net en % de l'intérêt ouvert</em></h2>
+    <canvas id="multi"></canvas>
+  </section>
+
+  <section class="panneau p-nuage">
+    <h2><span>La foule contre la tendance</span><em>rang 3 ans × cours sur 13 semaines</em></h2>
+    <canvas id="nuage"></canvas>
+  </section>
+
+  <section class="panneau p-flux">
+    <h2><span>Les flux de la semaine</span><em>variation du net, en points</em></h2>
+    <canvas id="flux"></canvas>
+  </section>
+
+  <section class="panneau p-detail">
+    <h2><span>Contrat</span><em id="dGroupe"></em></h2>
+    <div class="d-tete">
+      <div><div class="d-nom" id="dNom"></div><div class="d-stats" id="dStats"></div></div>
+      <div class="d-net"><b id="dNet"></b><small id="dPct"></small></div>
+    </div>
+    <canvas id="detail"></canvas>
+  </section>
+</main>
+
+<footer class="sources" id="sources"></footer>
+<div class="bulle" id="bulle" hidden></div>
+<script src="commun.js"></script>
+<script src="positionnement.js"></script>
+</body>
+</html>

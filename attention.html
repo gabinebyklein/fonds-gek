@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<style>
+.g-att { grid-template-columns: 1fr 330px; grid-template-rows: auto minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: "p p" "c l" "d l"; }
+.g-att .puces { grid-area: p; margin: 0; }
+.g-att .p-courbes { grid-area: c; } .g-att .p-liste { grid-area: l; } .g-att .p-detail { grid-area: d; }
+.jour { font-size: 22px; font-weight: 500; color: var(--blanc); letter-spacing: -.02em; }
+.ligne-att { display: grid; grid-template-columns: 1fr 60px 44px; align-items: center; gap: 6px; padding: 3px 2px; font-size: 10.5px; cursor: pointer; border-bottom: 1px solid #0f1013; }
+.ligne-att:hover { background: #0e1014; } .ligne-att.choisie { background: #13151a; box-shadow: inset 2px 0 0 var(--blanc); }
+.ligne-att small { color: var(--gris); display: block; font-size: 9px; }
+.ligne-att i { height: 3px; background: #f5a524; display: block; border-radius: 1px; }
+.ligne-att b { text-align: right; font-weight: 500; }
+</style>
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="grille g-att">
+  <div class="puces" id="groupes"></div>
+  <section class="panneau p-courbes"><h2><span>Ce que le monde lisait, jour par jour</span><em>lectures en fois la normale (échelle logarithmique) · survole pour changer de jour, clique pour le fixer</em></h2><canvas id="courbes"></canvas></section>
+  <section class="panneau p-liste"><div class="jour" id="jour"></div><h2 style="margin-top:2px"><span>Les plus au-dessus de la normale ce jour-là</span></h2><div class="defile" id="classement"></div></section>
+  <section class="panneau p-detail"><h2><span id="dTitre">Article</span><em id="dSous"></em></h2><canvas id="detail"></canvas></section>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="commun.js"></script>
+<script src="attention.js"></script>
+</body>
+</html>

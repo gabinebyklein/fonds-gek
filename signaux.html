@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<style>
+.g-sig { grid-template-columns: 1fr 1.05fr; grid-template-rows: 64px minmax(0, 1fr); grid-template-areas: "k k" "l d"; }
+.p-k { grid-area: k; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.p-k > div { background: var(--panneau); border: 1px solid var(--trait); border-radius: 3px; padding: 8px 10px; opacity: 0; animation: entre .5s forwards; }
+.p-liste { grid-area: l; } .p-detail { grid-area: d; }
+.hyp { border: 1px solid var(--trait); border-radius: 4px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; transition: border-color .2s, background .2s; opacity: 0; animation: entre .5s forwards; }
+.hyp:hover { border-color: var(--trait2); } .hyp.choisie { border-color: #3a3f48; background: #0c0d11; }
+.hyp .tete { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.hyp .tete b { font-size: 13px; color: var(--blanc); } .hyp .tete b span { font: 600 11px var(--mono); color: #f5a524; margin-right: 8px; }
+.verdict { font: 600 9.5px var(--mono); letter-spacing: .1em; padding: 2px 6px; border: 1.5px solid; border-radius: 2px; white-space: nowrap; }
+.verdict.rejetee { color: var(--rouge); border-color: #f2545b88; } .verdict.retenue { color: var(--vert); border-color: #2fd18b88; } .verdict.erreur { color: var(--gris2); border-color: var(--trait2); }
+.hyp .meca { color: var(--gris2); font-size: 11px; line-height: 1.5; margin: 5px 0 8px; }
+.portes-mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.pm { border: 1px solid var(--trait2); border-radius: 3px; padding: 4px 6px; font-size: 9.5px; color: var(--gris); }
+.pm b { display: block; font: 500 11px var(--mono); color: var(--texte); margin-top: 1px; }
+.pm.ok { border-color: #2fd18b55; } .pm.ok b { color: var(--vert); } .pm.ko { border-color: #f2545b55; } .pm.ko b { color: var(--rouge); }
+.motif { margin-top: 7px; font-size: 10.5px; color: var(--gris2); } .motif em { font-style: normal; color: var(--rouge); }
+.d-grille { display: grid; grid-template-rows: auto minmax(0, 1.2fr) minmax(0, .8fr) auto; gap: 8px; flex: 1; min-height: 0; }
+.d-titre { font: 600 16px Inter; color: var(--blanc); } .d-regle { font-size: 11px; color: var(--gris2); line-height: 1.55; margin-top: 4px; }
+.d-grille canvas { width: 100%; height: 100%; min-height: 0; }
+.d-trades { font: 10px var(--mono); color: var(--gris2); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+</style>
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="grille g-sig">
+  <div class="p-k" id="kpis"></div>
+  <section class="panneau p-liste"><h2><span>Les hypothèses tirées des données du terminal</span><em>écrites avant de voir les données ; une par semaine au plus par l'agent chercheur, avec un seuil qui se durcit à chaque essai</em></h2><div class="defile" id="liste"></div></section>
+  <section class="panneau p-detail"><div class="d-grille">
+    <div><div class="d-titre" id="dTitre"></div><div class="d-regle" id="dRegle"></div></div>
+    <div style="display:flex;flex-direction:column;min-height:0"><h2><span>Gains cumulés, frais compris</span><em>zones : recherche · validation · 6 derniers mois</em></h2><canvas id="courbe"></canvas></div>
+    <div style="display:flex;flex-direction:column;min-height:0"><h2><span>La règle contre 2 000 tirages au hasard</span><em>gain moyen par trade sur la période de recherche · trait orange : la vraie règle</em></h2><canvas id="hasard"></canvas></div>
+    <div class="d-trades" id="trades"></div>
+  </div></section>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="commun.js"></script>
+<script>
+(() => {
+  const { $, nombre, signe, dateFr, C } = GEK;
+  GEK.entete('signaux');
+  let S, choisi;
+  const pct = (v) => v == null ? '–' : signe(v, 2) + ' %';
+  function porte(nom, r, minN) {
+    if (!r) return `<div class="pm"><span>${nom}</span><b>–</b></div>`;
+    const ok = r.n >= minN && r.moy > 0;
+    return `<div class="pm ${ok ? 'ok' : 'ko'}"><span>${nom}</span><b>${pct(r.moy)}</b>${r.n} trades</div>`;
+  }
+  function liste() {
+    $('#liste').innerHTML = S.resultats.map((r, i) => `<div class="hyp ${r === choisi ? 'choisie' : ''}" data-i="${i}" style="animation-delay:${i * 80}ms">
+      <div class="tete"><b><span>${r.id}</span>${r.titre}</b><span class="verdict ${r.verdict}">${r.verdict === 'rejetee' ? 'REJETÉE' : r.verdict === 'retenue' ? 'RETENUE' : 'ERREUR'}</span></div>
+      <div class="meca">${r.mecanisme}</div>
+      ${r.periodes ? `<div class="portes-mini"><div class="pm ok" title="${r.auteur || ''}"><span>1. Écrite avant</span><b>✓</b>${dateFr(r.ecrite_le || S.ecrites_le, true)}${(r.auteur || '').startsWith('agent') ? ' · agent' : ''}</div>${porte('2. Recherche', r.periodes.recherche, S.protocole.n_min_par_periode)}${porte('3. Validation', r.periodes.validation, S.protocole.n_min_par_periode)}${porte('4. 6 derniers mois', r.periodes.six_mois, S.protocole.n_min_par_periode)}
+      <div class="pm ${r.p_hasard < (r.p_max ?? S.protocole.p_hasard_max) ? 'ok' : 'ko'}"><span>5. Contre le hasard</span><b>p ${nombre(r.p_hasard, 3)}</b>seuil ${nombre(r.p_max ?? S.protocole.p_hasard_max, 3)}</div></div>` : ''}
+      ${r.motif ? `<div class="motif">Motif : <em>${r.motif}</em></div>` : ''}</div>`).join('');
+    document.querySelectorAll('.hyp').forEach((h) => h.onclick = () => { choisi = S.resultats[+h.dataset.i]; liste(); detail(); });
+  }
+  function detail() {
+    const r = choisi;
+    $('#dTitre').textContent = `${r.id} · ${r.titre}`;
+    $('#dRegle').innerHTML = `<b style="color:var(--blanc);font-weight:500">Règle :</b> ${r.regle} Frais : ${nombre(r.frais_aller_retour_pct, 2)} % aller-retour. <a href="${r.source}.html" style="color:#f5a524">Voir l'écran source ›</a>`;
+    courbe(); hasard();
+    $('#trades').innerHTML = r.derniers ? 'Derniers trades : ' + r.derniers.map(([d, x]) => `<span class="${x >= 0 ? 'haut' : 'bas'}">${dateFr(d, true)} ${signe(x, 2)} %</span>`).join('') : '';
+  }
+  function courbe() {
+    const { g, w, h } = GEK.toile($('#courbe')), c = choisi.courbe || [];
+    if (c.length < 2) { g.fillStyle = C.gris; g.fillText(choisi.motif || 'Pas de trade.', 10, 20); return; }
+    const t0 = Date.parse(c[0][0]), t1 = Date.parse(c[c.length - 1][0]), X = (d) => 40 + ((Date.parse(d) - t0) / (t1 - t0 || 1)) * (w - 46);
+    const vs = c.map((x) => x[1]), mn = Math.min(0, ...vs), mx = Math.max(0, ...vs), Y = (v) => h - 14 - ((v - mn) / (mx - mn || 1)) * (h - 22);
+    [['2023-07-01', '2025-06-30', '#3ee0ee10'], [S.periodes.six_mois.slice(0, 10), c[c.length - 1][0], '#f5a52412']].forEach(([a, b, coul]) => { if (Date.parse(a) < t1) { g.fillStyle = coul; g.fillRect(X(a), 0, Math.max(0, X(b) - X(a)), h - 14); } });
+    g.setLineDash([2, 3]); GEK.ligne(g, [[40, Y(0)], [w, Y(0)]], C.trait2); g.setLineDash([]);
+    g.fillStyle = C.gris; g.font = '9px Inter, sans-serif'; g.textAlign = 'right'; [mn, mx].forEach((v) => g.fillText(signe(v, 0) + ' %', 36, Y(v)));
+    g.textAlign = 'center'; for (let y = new Date(t0).getFullYear() + 1; y <= new Date(t1).getFullYear(); y += Math.max(1, Math.round((new Date(t1).getFullYear() - new Date(t0).getFullYear()) / 8))) g.fillText(y, X(`${y}-01-01`), h - 3);
+    let k = 0; const pas = () => { k = Math.min(c.length, k + Math.ceil(c.length / 40)); const { g: g2 } = GEK.toile($('#courbe'));
+      [['2023-07-01', '2025-06-30', '#3ee0ee10'], [S.periodes.six_mois.slice(0, 10), c[c.length - 1][0], '#f5a52412']].forEach(([a, b, coul]) => { if (Date.parse(a) < t1) { g2.fillStyle = coul; g2.fillRect(X(a), 0, Math.max(0, X(b) - X(a)), h - 14); } });
+      g2.setLineDash([2, 3]); GEK.ligne(g2, [[40, Y(0)], [w, Y(0)]], C.trait2); g2.setLineDash([]);
+      g2.fillStyle = C.gris; g2.font = '9px Inter, sans-serif'; g2.textAlign = 'right'; [mn, mx].forEach((v) => g2.fillText(signe(v, 0) + ' %', 36, Y(v)));
+      GEK.ligne(g2, c.slice(0, k).map(([d, v]) => [X(d), Y(v)]), vs[vs.length - 1] >= 0 ? C.vert : C.rouge, 1.3); if (k < c.length) requestAnimationFrame(pas); };
+    requestAnimationFrame(pas);
+  }
+  function hasard() {
+    const { g, w, h } = GEK.toile($('#hasard')), H = choisi.hasard;
+    if (!H) return;
+    const mx = Math.max(...H.hist), bw = (w - 20) / H.hist.length, X = (v) => 10 + ((v - H.min) / (H.max - H.min || 1)) * (w - 20);
+    H.hist.forEach((n, i) => { const hh = (n / mx) * (h - 26); g.fillStyle = '#3a3f48'; g.fillRect(10 + i * bw + 1, h - 14 - hh, bw - 2, hh); });
+    const x = X(H.reel); GEK.ligne(g, [[x, 4], [x, h - 14]], '#f5a524', 2);
+    g.fillStyle = '#f5a524'; g.font = '500 10px Inter, sans-serif'; g.textAlign = x > w - 140 ? 'right' : 'left'; g.fillText(`la règle : ${signe(H.reel, 3)} % par trade · p ${nombre(choisi.p_hasard, 3)}`, x + (x > w - 140 ? -6 : 6), 10);
+    g.fillStyle = C.gris; g.font = '9px Inter, sans-serif'; g.textAlign = 'left'; g.fillText(signe(H.min, 2) + ' %', 10, h - 3); g.textAlign = 'right'; g.fillText(signe(H.max, 2) + ' %', w - 10, h - 3);
+  }
+  GEK.commande((q) => { const r = S && S.resultats.find((x) => x.id === q); if (r) { choisi = r; liste(); detail(); } return !!r; });
+  addEventListener('resize', () => choisi && detail());
+  GEK.charger('signaux.json').then((d) => {
+    S = d; choisi = S.resultats[0];
+    const ret = S.resultats.filter((r) => r.verdict === 'retenue').length, total = S.registre.length + S.essais_fonds;
+    GEK.metas([['Hypothèses écrites le', dateFr(S.ecrites_le), true], ['Testées', S.resultats.length], ['Retenues', ret]]);
+    const k = [['Hypothèses des données', S.resultats.length, 'tirées des écrans du terminal'], ['Retenues', ret, 'ont passé les six portes'],
+      ['Essais au registre', total, `${S.essais_fonds} du fonds + ${S.registre.length} ici`], ['Faux positifs attendus', nombre(S.faux_positifs_attendus, 1), `par pur hasard, à ${nombre(S.protocole.p_hasard_max * 100, 0)} % par essai`],
+      ['Périodes', 'recherche · validation · 6 mois', `validation ${S.periodes.validation}`]];
+    $('#kpis').innerHTML = k.map(([a, b, c], i) => `<div class="k" style="animation-delay:${i * 50}ms"><span>${a}</span><b style="${typeof b === 'string' && b.length > 8 ? 'font-size:13px' : ''}">${b}</b><small>${c}</small></div>`).join('');
+    GEK.sources(`<span>${S.note}</span><span>Données : CFTC, Yahoo Finance, Wikimedia, IMF PortWatch. Relevé ${S.releve}</span>`);
+    liste(); detail();
+  }).catch(() => GEK.erreur('Résultats absents : lance python3 collecte.py signaux'));
+})();
+</script>
+</body>
+</html>

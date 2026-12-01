@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<style>
+:root { --or: #f08a4b; --or2: #ffb27a; }
+.g-agt { grid-template-columns: 1.55fr 1fr; grid-template-rows: 64px minmax(0, 1.7fr) minmax(0, 1fr); grid-template-areas: "k k" "v c" "m j"; }
+.p-k { grid-area: k; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.p-k > div { background: var(--panneau); border: 1px solid var(--trait); border-radius: 3px; padding: 7px 10px; display: grid; grid-template-columns: 1fr 64px; align-items: end; opacity: 0; animation: entre .5s forwards; }
+.p-k .k b { font-family: var(--mono); font-size: 18px; color: var(--blanc); }
+.p-k .k b.etat { color: var(--or); }
+.p-k canvas { width: 64px; height: 22px; }
+.p-ville { grid-area: v; padding: 0; overflow: hidden; }
+.p-ville canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.p-ville .entete-ville { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 8px; }
+.entete-ville > div { border: 1px solid var(--trait2); background: #0a0b0ecc; border-radius: 3px; padding: 4px 8px; font: 10px var(--mono); color: var(--gris2); min-height: 38px; }
+.entete-ville > div b { display: block; color: var(--blanc); font-weight: 500; font-size: 12px; }
+.entete-ville > div.chaud { border-color: var(--or); }
+.entete-ville > div.chaud b { color: var(--or2); }
+.etapes { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; display: flex; gap: 6px; align-items: center; }
+.etapes button.e { flex: 1; font: 500 9.5px var(--mono); letter-spacing: .08em; color: var(--gris); background: #0a0b0ecc; border: 1px solid var(--trait2); border-radius: 3px; padding: 6px 4px; cursor: pointer; text-transform: uppercase; }
+.etapes button.e.on { color: var(--or2); border-color: var(--or); box-shadow: 0 0 12px #f08a4b33 inset; }
+.etapes button.e.fait { color: var(--gris2); }
+.etapes select, .etapes .lecture { font: 500 10px var(--mono); color: var(--blanc); background: #0a0b0e; border: 1px solid var(--trait2); border-radius: 3px; padding: 5px 6px; cursor: pointer; }
+.p-cartes { grid-area: c; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; padding: 0; background: none; border: 0; }
+.p-cartes > section { background: var(--panneau); border: 1px solid var(--trait); border-radius: 3px; padding: 7px 9px; display: flex; flex-direction: column; min-height: 0; position: relative; overflow: hidden; }
+.pile { position: relative; flex: 1; perspective: 900px; }
+.carte-idee { position: absolute; top: 50%; width: 150px; height: 108px; margin-top: -54px; border: 1px solid #f08a4b66; border-radius: 4px; background: linear-gradient(160deg, #1a120c, #0c0907); padding: 8px; font-size: 9.5px; color: var(--gris2);
+  transform-style: preserve-3d; transition: transform 1s cubic-bezier(.2,.7,.2,1), opacity 1s, box-shadow .4s; box-shadow: 0 10px 30px #000c; }
+.carte-idee b { display: block; font: 600 13px var(--mono); color: var(--or2); }
+.carte-idee .ti { color: var(--texte); font-size: 10px; line-height: 1.3; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.carte-idee .tampon { position: absolute; right: 6px; bottom: 6px; font: 600 9px var(--mono); letter-spacing: .1em; padding: 2px 5px; border: 1.5px solid; border-radius: 2px; transform: rotate(-8deg); }
+.carte-idee .tampon.rejetee { color: var(--rouge); border-color: var(--rouge); }
+.carte-idee .tampon.demo { color: var(--vert); border-color: var(--vert); }
+.carte-idee.vedette { border-color: var(--or); box-shadow: 0 0 0 1px var(--or), 0 18px 50px #f08a4b30; }
+.carte-idee .tampon.frappe { animation: frappe .45s cubic-bezier(.2,.7,.2,1); }
+@keyframes frappe { from { transform: rotate(-8deg) scale(2.4); opacity: 0; } }
+.p-matrice { grid-area: m; }
+.lm { display: grid; grid-template-columns: 44px 70px 1fr 110px 62px; align-items: center; gap: 8px; font: 10px var(--mono); color: var(--gris2); padding: 3px 0; border-bottom: 1px solid #0f1013; }
+.lm .seg { display: flex; gap: 2px; } .lm .seg i { flex: 1; height: 8px; background: #1a1c21; border-radius: 1px; transition: background .3s; }
+.lm .seg i.plein { background: var(--or); }
+.lm .p { position: relative; height: 8px; background: #1a1c21; border-radius: 1px; }
+.lm .p i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--or2); border-radius: 1px; transition: width .8s; }
+.lm .p em { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--blanc); }
+.lm .v { text-align: center; font-size: 9px; letter-spacing: .08em; padding: 2px 0; border: 1px solid; border-radius: 2px; }
+.lm .v.rejetee { color: var(--rouge); border-color: #f2545b66; } .lm .v.demo { color: var(--vert); border-color: #2fd18b66; }
+.p-journal { grid-area: j; }
+#journal { font: 10.5px/1.55 var(--mono); color: var(--gris2); white-space: pre-wrap; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+#journal .l { opacity: 0; animation: entre .25s forwards; }
+#journal .h { color: #4f5560; } #journal .r { color: var(--or2); } #journal .ok { color: var(--vert); } #journal .ko { color: var(--rouge); }
+#journal .curseur { display: inline-block; width: 7px; height: 12px; background: var(--or); vertical-align: middle; animation: pouls 1s steps(1) infinite; }
+</style>
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="grille g-agt">
+  <div class="p-k" id="kpis"></div>
+  <section class="panneau p-ville"><canvas id="ville"></canvas><div class="entete-ville" id="entete"></div><div class="etapes" id="etapes"></div></section>
+  <div class="p-cartes">
+    <section><h2><span>Les idées passent au test</span><em>chaque carte = une hypothèse du fonds</em></h2><div class="pile" id="pile"></div></section>
+    <section><h2><span>Généalogie des idées</span><em>du fonds aux pôles, puis aux idées</em></h2><canvas id="arbre"></canvas></section>
+  </div>
+  <section class="panneau p-matrice"><h2><span>Matrice de vérification</span><em>variantes essayées · p hasard contre le seuil · verdict</em></h2><div class="defile" id="matrice"></div></section>
+  <section class="panneau p-journal"><h2><span>Journal de la nuit</span><em id="jSous"></em></h2><div class="defile" id="journal"></div></section>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="commun.js"></script>
+<script src="agents.js"></script>
+</body>
+</html>

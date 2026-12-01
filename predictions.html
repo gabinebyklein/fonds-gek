@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<style>
+.g-pre { grid-template-columns: 300px 1fr 330px; grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "b m a" "b d v"; }
+.p-blotter { grid-area: b; } .p-mosaique { grid-area: m; } .p-anticipe { grid-area: a; } .p-contrat { grid-area: d; } .p-mvts { grid-area: v; }
+#mosaique { position: relative; flex: 1; min-height: 0; }
+.tuile-m { position: absolute; overflow: hidden; padding: 4px 5px; font-size: 9.5px; line-height: 1.25; color: #fff; border: 1px solid #000; cursor: pointer; transition: filter .2s, transform .5s cubic-bezier(.2,.7,.2,1), opacity .5s; }
+.tuile-m:hover { filter: brightness(1.35); z-index: 2; }
+.tuile-m.choisie { outline: 1.5px solid #fff; z-index: 3; }
+.tuile-m b { display: block; font-weight: 500; font-size: 11px; }
+.ant { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; overflow: auto; }
+.ant .k b { font-size: 22px; }
+.ant .k small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.issue { display: grid; grid-template-columns: 1fr 120px 44px 44px; align-items: center; gap: 8px; font-size: 10.5px; padding: 3px 0; border-bottom: 1px solid #0f1013; }
+.issue i { display: block; height: 4px; background: #e9eaee; border-radius: 1px; transition: width .8s cubic-bezier(.2,.7,.2,1); }
+.issue b { text-align: right; font-weight: 500; } .issue em { text-align: right; font-style: normal; font-size: 9.5px; }
+.gros-titre { font-size: 15px; font-weight: 600; color: var(--blanc); }
+.gros-p { font-size: 34px; font-weight: 500; letter-spacing: -.03em; color: var(--blanc); }
+</style>
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="grille g-pre">
+  <section class="panneau p-blotter"><h2><span>Les marchés</span><em>du plus échangé au moins échangé, 24 h</em></h2><div class="puces" id="cats"></div><div class="defile" id="blotter"></div></section>
+  <section class="panneau p-mosaique"><h2><span>Carte des marchés</span><em>taille : contrats échangés en 24 h · couleur : mouvement du jour de l'issue en tête</em></h2><div id="mosaique"></div></section>
+  <section class="panneau p-anticipe"><h2><span>Ce que le marché anticipe</span><em>probabilité de l'issue en tête</em></h2><div class="ant" id="anticipe"></div></section>
+  <section class="panneau p-contrat"><h2><span>Contrat</span><em id="cSous"></em></h2><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px"><div class="gros-titre" id="cTitre"></div><div class="gros-p" id="cP"></div></div><div class="defile" id="issues"></div></section>
+  <section class="panneau p-mvts"><h2><span>Plus forts mouvements du jour</span><em>en points de probabilité, contrats actifs</em></h2><div class="defile" id="mvts"></div></section>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="commun.js"></script>
+<script src="predictions.js"></script>
+</body>
+</html>

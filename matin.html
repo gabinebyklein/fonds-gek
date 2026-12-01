@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<style>
+.g-mat { grid-template-columns: 1.15fr 1fr 360px; grid-template-rows: minmax(0, 1fr) 118px; grid-template-areas: "n k c" "o o c"; }
+.p-note { grid-area: n; padding: 18px 22px; } .p-kpi { grid-area: k; } .p-cal { grid-area: c; } .p-outils { grid-area: o; }
+.jourj { font: 600 26px Inter; color: var(--blanc); letter-spacing: -.03em; }
+.jourj small { display: block; font: 400 11px Inter; color: var(--gris); letter-spacing: 0; margin-top: 4px; }
+.note-txt { margin-top: 16px; font-size: 14px; line-height: 1.72; color: #e4e6ea; max-width: 640px; }
+.note-txt p { margin-bottom: 12px; opacity: 0; animation: entre .6s forwards; }
+.note-txt p:last-child { color: #f5a524; }
+.note-statut { font-size: 9.5px; color: var(--gris); margin-top: auto; padding-top: 8px; border-top: 1px solid var(--trait); }
+.kgrille { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; overflow: auto; }
+.kc { background: #0a0b0e; border: 1px solid var(--trait); border-radius: 3px; padding: 9px 11px; opacity: 0; animation: entre .5s forwards; }
+.kc span { color: var(--gris); font-size: 9.5px; display: block; }
+.kc b { font-size: 21px; font-weight: 500; color: var(--blanc); letter-spacing: -.02em; display: block; margin: 2px 0; }
+.kc small { font-size: 10px; color: var(--gris2); }
+.kc.alerte { border-color: #f5a52466; } .kc.alerte span { color: #f5a524; }
+.ev { display: grid; grid-template-columns: 74px 34px 1fr; gap: 8px; padding: 5px 2px; border-bottom: 1px solid #101216; font-size: 10.5px; align-items: baseline; }
+.ev .h { font: 10px var(--mono); color: var(--gris2); } .ev .pays { font: 600 9.5px var(--mono); color: var(--gris); }
+.ev.usd .pays { color: var(--blanc); } .ev.fort .t { color: var(--blanc); } .ev.passe { opacity: .38; }
+.ev .t small { display: block; color: var(--gris); font-size: 9.5px; }
+.ev.aujourdhui { box-shadow: inset 2px 0 0 #f5a524; padding-left: 8px; }
+.jour-cal { font: 500 9.5px var(--mono); letter-spacing: .1em; color: #f5a524; margin: 10px 0 2px; text-transform: uppercase; }
+.outils { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.outils a { display: block; background: #0a0b0e; border: 1px solid var(--trait); border-radius: 3px; padding: 10px 12px; text-decoration: none; color: var(--texte); font-size: 11px; transition: border-color .2s; }
+.outils a:hover { border-color: #3a3f48; } .outils a b { display: block; color: var(--blanc); font-size: 12.5px; margin-bottom: 2px; }
+@media (max-width: 760px) {
+  .g-mat { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "n" "k" "c" "o"; padding: 8px; }
+  .p-note { padding: 14px 16px; } .jourj { font-size: 22px; } .note-txt { font-size: 14.5px; margin-top: 10px; }
+  .p-cal .defile { max-height: none; overflow: visible; }
+  .kgrille { overflow: visible; } .kc b { font-size: 19px; }
+  .outils { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="grille g-mat">
+  <section class="panneau p-note"><div class="jourj" id="jourj"></div><div class="note-txt" id="note"></div><div class="note-statut" id="noteStatut"></div></section>
+  <section class="panneau p-kpi"><h2><span>Le contexte du Nasdaq</span><em>en orange : loin de la normale</em></h2><div class="kgrille" id="kpis"></div></section>
+  <section class="panneau p-cal"><h2><span>Calendrier de la semaine</span><em>impact fort et moyen · heure de Paris</em></h2><div class="defile" id="cal"></div></section>
+  <section class="panneau p-outils"><h2><span>Tes outils</span></h2><div class="outils">
+    <a href="https://niveaux.vercel.app" target="_blank" rel="noopener"><b>Tes niveaux NAS100 ↗</b>Les alertes Telegram de tes niveaux.</a>
+    <a href="signaux.html"><b>Signaux testés</b>Quelles idées ont passé les six portes.</a>
+    <a href="agents.html"><b>La nuit du fonds</b>Ce que les agents ont testé et décidé.</a>
+    <a href="#" onclick="GEK.tiroir('Nasdaq');return false"><b>Connexions Nasdaq</b>Toutes les données croisées sur le NQ.</a>
+  </div></section>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="commun.js"></script>
+<script>
+(() => {
+  const { $, nombre, signe, dateFr } = GEK;
+  GEK.entete('matin');
+  const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const n = new Date();
+  $('#jourj').innerHTML = `${JOURS[n.getDay()].replace(/^./, (c) => c.toUpperCase())} ${n.getDate()} ${GEK.MOIS[n.getMonth()]}<small>Le contexte du Nasdaq en trente secondes. Du contexte, jamais un signal à lui seul.</small>`;
+  Promise.all([GEK.charger('matin.json'), GEK.charger('bandeau.json'), GEK.charger('positionnement.json'), GEK.charger('predictions.json')]).then(([m, b, p, k]) => {
+    GEK.metas([['Relevé', m.releve.replace(' ', ' à '), true], ['Événements cette semaine', m.calendrier.length]]);
+    GEK.sources(`<span>Note : <b>${m.note_statut}</b></span><span>Calendrier : <b>Forex Factory</b> (flux public)</span><span>Cours : <b>Yahoo Finance</b>, différés</span>`);
+    $('#note').innerHTML = m.note ? m.note.split(/\n+/).filter(Boolean).map((x, i) => `<p style="animation-delay:${i * 160}ms">${x.replace(/</g, '&lt;')}</p>`).join('') : `<p style="opacity:1">${m.note_statut}</p>`;
+    $('#noteStatut').textContent = m.note_statut;
+    const c = Object.fromEntries(b.cours.map((x) => [x.lib, x])), nq = p.contrats.find((x) => x.court === 'NQ');
+    const fed = k.anticipe.find((a) => a.theme === 'Fed'), rec = k.anticipe.find((a) => a.theme === 'Récession');
+    const cartes = [
+      ['Nasdaq-100 (NQ)', nombre(c.NQ?.dernier, 1), `${signe(c.NQ?.var, 2)} % sur la veille`, Math.abs(c.NQ?.var || 0) >= 2],
+      ['VIX, la peur', nombre(c.VIX?.dernier, 2), `${signe(c.VIX?.var, 2)} % sur la veille`, (c.VIX?.dernier || 0) >= 25],
+      ['Taux US à 10 ans', nombre(c.US10Y?.dernier, 3) + ' %', `${signe(c.US10Y?.var, 2)} % sur la veille`, false],
+      ['Dollar (DXY)', nombre(c.DXY?.dernier, 2), `${signe(c.DXY?.var, 2)} % sur la veille`, false],
+      ['Spéculateurs sur le Nasdaq', `${nq.pct}e centile`, `net ${signe(nq.net)} % · ${signe(nq.var)} pts la semaine · au ${dateFr(p.positions_au, true)}`, nq.pct >= 90 || nq.pct <= 10],
+      ['Fed, prochaine décision', fed ? `${nombre(fed.p, 0)} %` : '–', fed ? `${fed.issue} · ${fed.titre}` : '', fed && Math.abs(fed.var) >= 10],
+      ['Récession cette année', rec ? `${nombre(rec.p, 0)} %` : '–', rec ? rec.titre : '', rec && rec.p >= 30],
+      ...((m.faits.navires || {}).plus_fortes_baisses || []).slice(0, 1).map((d) => [`Navires, ${d.detroit}`, `${signe(d.ecart_7j_vs_1an_pct, 0)} %`, 'passages 7 jours contre 1 an', Math.abs(d.ecart_7j_vs_1an_pct) >= 30]),
+      ...((m.faits.attention || {}).plus_lus_vs_normale || []).slice(0, 2).map((a) => [`Lectures : ${a.sujet}`, `${nombre(a.fois_la_normale, 1)}×`, 'la normale, Wikipédia', a.fois_la_normale >= 2]),
+    ];
+    $('#kpis').innerHTML = cartes.map(([a, v, s, al], i) => `<div class="kc ${al ? 'alerte' : ''}" style="animation-delay:${i * 50}ms"><span>${a}</span><b>${v}</b><small>${s}</small></div>`).join('');
+    const auj = n.toISOString().slice(0, 10); let jour = '';
+    $('#cal').innerHTML = m.calendrier.map((e) => {
+      const d = new Date(e.date), dj = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }), cle = d.toISOString().slice(0, 10);
+      const tete = cle !== jour ? `<div class="jour-cal">${dj}</div>` : ''; jour = cle;
+      return `${tete}<div class="ev ${e.pays === 'USD' ? 'usd' : ''} ${e.impact} ${d < n ? 'passe' : ''} ${cle === auj ? 'aujourdhui' : ''}"><span class="h">${d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span><span class="pays">${e.pays}</span><span class="t">${e.titre}${e.prevu || e.avant ? `<small>prévu ${e.prevu || '–'} · avant ${e.avant || '–'}</small>` : ''}</span></div>`;
+    }).join('') || '<div class="vide">Calendrier indisponible.</div>';
+  }).catch((e) => { console.error(e); GEK.erreur('Données du matin absentes : lance python3 collecte.py matin'); });
+})();
+</script>
+</body>
+</html>

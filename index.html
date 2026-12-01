@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fonds GEK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="terminal.css">
+<style>
+body.accueil { grid-template-rows: 30px 1fr 20px; background: #000; }
+body.accueil .bandeau { display: none; }
+body.accueil .barre { border-bottom-color: transparent; background: transparent; position: relative; z-index: 5; }
+.scene { position: relative; overflow: hidden; }
+#ciel, #monde { position: absolute; inset: 0; width: 100%; height: 100%; }
+.titre-scene { position: absolute; left: 34px; top: 22px; z-index: 3; pointer-events: none; }
+.titre-scene h1 { font: 600 23px Inter; color: #f4f5f7; letter-spacing: -.035em; }
+.titre-scene p { color: #8a8f98; font-size: 10.5px; line-height: 1.5; max-width: 190px; margin-top: 6px; }
+.vers-agents { position: absolute; right: 30px; top: 22px; z-index: 3; font: 500 10.5px Inter; color: #f08a4b; text-decoration: none; border: 1px solid #f08a4b55; padding: 5px 10px; border-radius: 3px; background: #000a; }
+.vers-agents:hover { background: #f08a4b22; }
+.tuiles-a { position: absolute; left: 34px; right: 34px; bottom: 14px; z-index: 3; display: grid; grid-template-columns: repeat(8, 1fr); gap: 20px; }
+.tuiles-a a { display: block; text-decoration: none; color: #e9eaee; border-top: 1px solid #ffffff38; padding-top: 12px; opacity: 0; animation: entre .7s cubic-bezier(.2,.7,.2,1) forwards; transition: border-color .25s; }
+.tuiles-a a:hover, .tuiles-a a.ici { border-top-color: #ffffffb0; }
+.tuiles-a .t { font: 400 11px Inter; color: #d9dce1; }
+.tuiles-a .v { font: 400 21px Inter; color: #fff; letter-spacing: -.02em; margin-top: 1px; }
+.tuiles-a .u { font: 400 9.5px Inter; color: #7d828b; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tuiles-a canvas { width: 100%; height: 26px; display: block; margin-top: 8px; }
+</style>
+</head>
+<body class="accueil">
+<header class="barre" id="barre"></header>
+<div class="bandeau" id="bandeau"></div>
+<main class="scene" id="scene">
+  <canvas id="ciel"></canvas><canvas id="monde"></canvas>
+  <div class="titre-scene"><h1>Données du fonds</h1><p>Ce que montrent les navires, les jets, les satellites, les dépôts, les paris et les lecteurs, avant que les prix ne bougent.</p></div>
+  <a class="vers-agents" href="agents.html">Salle des agents ›</a>
+  <nav class="tuiles-a" id="tuiles"></nav>
+</main>
+<footer class="sources" id="sources"></footer>
+<script src="commun.js"></script>
+<script src="accueil.js"></script>
+</body>
+</html>
