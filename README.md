@@ -45,7 +45,9 @@ Une donnée originale ne fait gagner de l'argent que si une règle écrite à l'
 | 5. Contre le hasard | Les mêmes décisions mélangées dans le temps 2 000 fois font aussi bien dans moins de 5 % des cas. |
 | 6. Registre | Chaque essai reste au registre (`signaux/registre.jsonl`) : plus on essaie, plus le hasard finit par faire gagner une idée. |
 
-## Résultats au 30 novembre 2026
+## Résultats au 1er décembre 2026
+
+A1 à A4 viennent des données du terminal. A5 et A6 sont des effets publiés dans la recherche, ajoutés pour vérifier que le protocole sait reconnaître un effet réel ; comme cinquième et sixième essais, leur seuil est plus dur (5 % divisé par leur rang).
 
 | Hypothèse | Recherche | Validation | 6 derniers mois | p hasard | Verdict |
 |---|---|---|---|---|---|
@@ -53,12 +55,16 @@ Une donnée originale ne fait gagner de l'argent que si une règle écrite à l'
 | A2 · Extrêmes de positionnement, 28 contrats | 1 979 trades, +0,01 % | 213 trades, −0,17 % | 49 trades, −0,80 % | 0,27 | Rejetée : perd en validation |
 | A3 · L'attention excessive se paie (pic Wikipédia ≥ 3× → action contre QQQ, 5 jours) | 294 trades, −0,30 % | 80 trades, −0,14 % | 22 trades, +3,29 % | 0,47 | Rejetée : perd en recherche |
 | A4 · Ormuz se ferme, le pétrole monte (passages < 60 % → WTI, 20 jours) | 0 trade | 0 trade | 5 trades, +4,79 % | 0,78 | Rejetée : pas d'historique |
+| A5 · Momentum de 12 mois sur 28 futures (Moskowitz, Ooi et Pedersen, 2012) | 2 979 trades, +0,08 % | 310 trades, +0,42 % | 67 trades, −0,26 % | 0,54 (seuil 1 %) | Rejetée : perd récemment, timing pas meilleur que le hasard |
+| A6 · Tournant du mois sur le S&P 500 (Lakonishok et Smidt, 1988) | 274 trades, +0,23 % | 24 trades, −0,24 % | 5 trades, +1,40 % | 0,051 (seuil 0,83 %) | Rejetée : disparaît hors échantillon |
 
 ![Signaux](captures/05-signaux.jpg)
 
 - **A1 est la leçon la plus utile.** Sur 2002-2023, le hasard ne fait aussi bien que dans 0,45 % des tirages : très tentant. Mais sur la période suivante, jamais vue, la règle ne trouve que 5 occasions et les perd. Sans la porte de validation, on l'aurait crue.
 - **A3 et A4 « gagnent » sur les six derniers mois** (+3,29 %, +4,79 %) : exactement le genre de résultat récent qui pousse à acheter une stratégie. Sur l'historique complet, rien.
-- **28 essais au registre** (24 du fonds de recherche + 4 ici) : environ **1,4 faux positif attendu** par pur hasard au seuil de 5 %. Un « gagnant » isolé ne prouverait donc rien.
+- **A6 réplique un effet publié, puis le voit disparaître** : +0,23 % par tournant de mois et 60 % de gagnants sur 2000-2023, puis −0,24 % sur 2023-2025. C'est ce que décrit la recherche sur les anomalies publiées, qui s'affaiblissent une fois connues (McLean et Pontiff, 2016).
+- **A5 gagne en moyenne mais son signal n'apporte rien** : les mêmes positions acheteuses et vendeuses tirées au hasard font aussi bien dans 54 % des cas. Le gain vient de l'exposition aux marchés, pas du timing.
+- **30 essais au registre** (24 du fonds de recherche + 6 ici) : environ **1,5 faux positif attendu** par pur hasard au seuil de 5 %. Un « gagnant » isolé ne prouverait donc rien.
 
 ## Ce que la construction a appris (les pièges des données gratuites)
 

@@ -2,3 +2,5 @@
 {"t": "2026-11-30T22:44:20", "id": "A2", "verdict": "rejetee", "p_hasard": 0.2655, "motif": "validation : perd en moyenne (-0.173 % par trade)"}
 {"t": "2026-11-30T22:44:20", "id": "A3", "verdict": "rejetee", "p_hasard": 0.469, "motif": "recherche : perd en moyenne (-0.298 % par trade)"}
 {"t": "2026-11-30T22:44:20", "id": "A4", "verdict": "rejetee", "p_hasard": 0.779, "motif": "recherche : 0 trades, il en faut 10"}
+{"t": "2026-12-01T10:29:33", "id": "A5", "verdict": "rejetee", "p_hasard": 0.536, "p_max": 0.01, "motif": "6 derniers mois : perd en moyenne (-0.262 % par trade)"}
+{"t": "2026-12-01T10:29:33", "id": "A6", "verdict": "rejetee", "p_hasard": 0.051, "p_max": 0.00833, "motif": "validation : perd en moyenne (-0.237 % par trade)"}

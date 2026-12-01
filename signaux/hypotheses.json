@@ -42,6 +42,35 @@
    "mecanisme": "Moins de pétroliers passent Ormuz, moins de pétrole du Golfe arrive : le prix monte.",
    "regle": "Quand la moyenne des passages à Ormuz sur 7 jours passe sous 60 % de sa moyenne sur 365 jours, acheter le pétrole WTI (CL=F) à la clôture suivante, sortir 20 jours de bourse plus tard. Pas de nouveau trade tant qu'un trade est ouvert.",
    "frais_aller_retour_pct": 0.04
+  },
+  {
+   "id": "A5",
+   "titre": "La tendance de 12 mois continue (momentum de série temporelle)",
+   "source": "positionnement",
+   "mecanisme": "Effet publié (Moskowitz, Ooi et Pedersen, 2012, Journal of Financial Economics) : un contrat à terme qui a monté sur 12 mois tend à continuer le mois suivant, et inversement ; explication avancée : sous-réaction puis sur-réaction des investisseurs. On vérifie s'il tient avec nos données gratuites et nos trois périodes.",
+   "regle": "Tous les 21 jours de bourse, pour chacun des 28 contrats suivis (futures cotés sur Yahoo) : si le cours est plus haut qu'il y a 252 jours de bourse, acheter le future ; sinon, le vendre. Entrée à la clôture du jour suivant, sortie 21 jours de bourse plus tard. Toujours en position.",
+   "modele": "tendance",
+   "params": {
+    "codes": "tous",
+    "lookback": 252,
+    "horizon": 21
+   },
+   "auteur": "Gabin et Claude, d'après la littérature",
+   "ecrite_le": "2026-12-01T10:27:27"
+  },
+  {
+   "id": "A6",
+   "titre": "Le tournant du mois sur le S&P 500",
+   "source": "positionnement",
+   "mecanisme": "Effet publié (Lakonishok et Smidt, 1988 ; Xu et McConnell, 2008) : les actions américaines montent davantage autour du changement de mois, attribué aux flux d'épargne et de salaires versés en fin de mois.",
+   "regle": "Acheter le future S&P 500 E-mini (ES=F) à la clôture du dernier jour de bourse du mois, revendre à la clôture du 3e jour de bourse du mois suivant. Le reste du temps, aucune position.",
+   "modele": "calendrier",
+   "params": {
+    "instrument": "ES=F",
+    "sortie_jour": 3
+   },
+   "auteur": "Gabin et Claude, d'après la littérature",
+   "ecrite_le": "2026-12-01T10:27:27"
   }
  ]
 }

@@ -324,6 +324,24 @@ def construire(h):
         return [groupe_detroit(p["portid"], p["ratio"], p["direction"], p["instrument"], p["sens"], p["horizon"])], frais_pour(p["instrument"])
     if modele == "electricite":
         return [groupe_elec(p["serie"], p["seuil_pct"], p["direction"], p["instrument"], p["sens"], p["horizon"])], frais_pour(p["instrument"])
+    if modele == "tendance":  # momentum de série temporelle : signe du rendement sur « lookback » jours, tenu « horizon » jours
+        tradables = [c for c in CONTRATS if not c[4].startswith("^") and not c[4].endswith("NYB")]
+        choisis = tradables if p["codes"] == "tous" else [c for c in tradables if c[0] in p["codes"] or c[3] in p["codes"]]
+        g = []
+        for c in choisis:
+            px = cours(c[4])
+            dpx, cpx = [d for d, _ in px], [x for _, x in px]
+            sig, idx = [], []
+            for i in range(p["lookback"], len(cpx) - 1, p["horizon"]):
+                sig.append(1 if cpx[i] > cpx[i - p["lookback"]] else -1)
+                idx.append(i + 1)  # signal à la clôture du jour i, entrée à la clôture du lendemain
+            g.append((sig, evts_fixes(dpx, cpx, idx, p["horizon"])))
+        return g, 0.04
+    if modele == "calendrier":  # tournant du mois : acheter la dernière clôture du mois, revendre la clôture du n-ième jour du mois suivant
+        px = cours(p["instrument"])
+        dpx, cpx = [d for d, _ in px], [x for _, x in px]
+        sig = [1 if i + 1 < len(dpx) and dpx[i + 1][:7] != dpx[i][:7] else 0 for i in range(len(dpx))]
+        return [(sig, evts_fixes(dpx, cpx, list(range(len(dpx))), p["sortie_jour"]))], frais_pour(p["instrument"])
     raise ValueError(f"modèle inconnu : {modele}")
 
 
