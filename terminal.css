@@ -251,3 +251,48 @@ body.accueil { grid-template-rows: 30px 22px 1fr 20px; }
 .toast-ann b { display: block; color: var(--blanc); font-size: 12px; font-weight: 500; margin-top: 2px; }
 .toast-ann .x { position: absolute; right: 9px; top: 7px; color: var(--gris); font-size: 13px; }
 @media (max-width: 760px) { .cloche { display: flex !important; order: 2; } .toast-ann { left: 12px; right: 12px; bottom: 12px; max-width: none; } }
+
+/* ---------- Téléphone : tous les écrans en une colonne qui défile ---------- */
+@media (max-width: 760px) {
+  main.grille { display: flex !important; flex-direction: column; gap: 8px; padding: 8px; height: auto; overflow: visible; }
+  main.grille > * { grid-area: auto !important; flex: none; min-width: 0; }
+  main.grille > .panneau { min-height: 300px; }
+  main.grille > .panneau > canvas { min-height: 240px; }
+  .tuiles, .p-k { grid-template-columns: 1fr 1fr !important; }
+  .tuile { min-height: 74px; }
+  .panneau h2 { flex-wrap: wrap; white-space: normal; }
+  .panneau .defile { max-height: 60vh; }
+  table.t { font-size: 10px; }
+  /* positionnement */
+  .p-carte { min-height: 560px !important; }
+  .p-multi { min-height: 620px !important; }
+  /* cartes géographiques (navires, orbite, jets) : la liste au-dessus, la carte en dessous */
+  main.grille.carto { padding: 0; gap: 0; }
+  .carto .p-liste { max-height: 42vh; border-width: 0 0 1px 0; }
+  .carto .p-carte-geo { min-height: 62vh !important; }
+  .fiche { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 50vh; overflow: auto; }
+  .graphiques { grid-template-columns: 1fr 1fr; }
+  /* prédictions, attention, dirigeants, électricité, signaux, agents */
+  #mosaique { min-height: 420px; }
+  .p-ville { min-height: 520px !important; }
+  .p-ville .entete-ville { grid-template-columns: repeat(3, 1fr); }
+  .p-ville .etapes { flex-wrap: wrap; }
+  .p-cartes { display: flex !important; flex-direction: column; }
+  .p-cartes > section { min-height: 300px; }
+  .lm { grid-template-columns: 36px 50px 1fr 70px 56px; }
+  .hyp .portes-mini { grid-template-columns: 1fr 1fr; }
+  .d-grille { min-height: 720px; }
+  .p-note { min-height: 0 !important; }
+  /* accueil */
+  body.accueil .scene { min-height: 100dvh; }
+  .titre-scene { left: 16px; right: 16px; } .titre-scene p { max-width: none; }
+  .vers-agents { top: auto; bottom: calc(100% - 120px); right: 16px; }
+  .tuiles-a { left: 12px; right: 12px; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .tuiles-a canvas { height: 20px; }
+  /* guide */
+  .g-guide { display: block !important; }
+  .sommaire { display: none; }
+  .texte { padding: 18px 16px 60px; }
+  .trois, .portes, .etat { grid-template-columns: 1fr 1fr; }
+  .lexique { grid-template-columns: 1fr; }
+}

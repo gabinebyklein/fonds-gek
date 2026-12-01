@@ -6,14 +6,16 @@
   const scene = $('#scene'), ciel = $('#ciel'), monde = $('#monde');
   let A, traits, terres, points = [], W = 0, H = 0, fond = null, survol = null, t0 = performance.now(), poussiere = [];
   // Position des agents dans le ciel (fractions de l'écran), comme sur la page d'Andra
+  const PLACE_MOB = { depots: [.18, .2], orbite: [.5, .19], ais: [.82, .21], foule: [.18, .32], vols: [.5, .31], reseau: [.82, .33] };  // téléphone : deux lignes de trois
   const PLACE = { ais: [.75, .25], orbite: [.6, .12], vols: [.49, .19], foule: [.3, .19], depots: [.41, .08], reseau: [.32, .3] };
   const COUL_TUILE = { navires: '#f4f6fb', orbite: '#f6dcb4', jets: '#e9b97a', attention: '#f2a0b4', predictions: '#f2a0b4', positionnement: '#b9a9ff', inities: '#b9a9ff', electricite: '#86dbe8' };
 
   // Plan du monde incliné : le nord s'éloigne (plus petit), le sud se rapproche (plus grand).
   const LON0 = 8;
   function proj(lon, lat) {
-    const s = 1 / (1 + lat * .0046), kx = W * .00158, ky = H * .0027;
-    return [W * .5 + (lon - LON0) * kx * s, H * .5 - lat * ky * s, s];
+    // échelle unique pour garder les proportions : sur téléphone, le monde déborde un peu sur les côtés
+    const base = W > 760 ? Math.min(W, H * 2.07) : W * 1.6, s = 1 / (1 + lat * .0046), kx = base * .00158, ky = kx * .825;
+    return [W * .5 + (lon - LON0) * kx * s, H * (W > 760 ? .5 : .42) - lat * ky * s, s];
   }
   const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
   function dansPoly(lon, lat, poly) {
@@ -78,7 +80,7 @@
       g.fillStyle = rgba(d.ag.coul, (.35 + .45 * Math.abs(Math.sin(t / 1100 + d.ph))) * att * p); g.fillRect(x, y, d.r * s, d.r * s); });
     // faisceaux, particules, satellites
     A.agents.forEach((ag, ia) => {
-      const [fx, fy] = PLACE[ag.id] || [.5, .2], sx = fx * W, sy = fy * H + Math.sin(t / 1600 + ia) * 3, att = actifs && !actifs.includes(ag) ? .18 : 1, fort = actifs && actifs.includes(ag);
+      const mob = W <= 760, [fx, fy] = (mob ? PLACE_MOB : PLACE)[ag.id] || [.5, .2], sx = fx * W, sy = fy * H + Math.sin(t / 1600 + ia) * 3, att = actifs && !actifs.includes(ag) ? .18 : 1, fort = actifs && actifs.includes(ag);
       const [clon, clat] = centre(ag), [nx, ny] = proj(clon, clat);
       g.setLineDash([2, 4]); g.strokeStyle = rgba('#ffffff', .35 * att); g.lineWidth = .7; g.beginPath(); g.moveTo(sx, sy + 14); g.lineTo(nx, ny); g.stroke(); g.setLineDash([]);
       const e = GEK.ease(p * 1.3 - ia * .08);
@@ -90,7 +92,7 @@
         if (e >= 1 && k % 2 === 0) { const u = ((t / (2600 + (k % 5) * 400)) + k * .137) % 1; g.fillStyle = rgba(ag.coul, .95 * att); g.beginPath(); g.arc(bx(u), by(u), fort ? 2 : 1.5, 0, 7); g.fill(); }
       });
       // le satellite : halo, orbites inclinées, anneau extérieur gradué, arc lumineux qui tourne
-      g.save(); g.translate(sx, sy); g.globalAlpha = att;
+      g.save(); g.translate(sx, sy); if (mob) g.scale(.6, .6); g.globalAlpha = att;
       const halo = g.createRadialGradient(0, 0, 0, 0, 0, 48); halo.addColorStop(0, rgba(ag.coul, .35)); halo.addColorStop(1, rgba(ag.coul, 0)); g.fillStyle = halo; g.beginPath(); g.arc(0, 0, 48, 0, 7); g.fill();
       g.strokeStyle = 'rgba(255,255,255,.42)'; g.lineWidth = .7; g.beginPath(); g.ellipse(0, 0, 46, 13, 0, 0, 7); g.stroke();
       for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2, x = Math.cos(a) * 46, y = Math.sin(a) * 13; g.beginPath(); g.moveTo(x, y); g.lineTo(x * 1.06, y * 1.06); g.stroke(); }
@@ -100,8 +102,9 @@
       const c = g.createRadialGradient(0, 0, 0, 0, 0, 8); c.addColorStop(0, '#fff'); c.addColorStop(.4, 'rgba(255,255,255,.9)'); c.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = c; g.beginPath(); g.arc(0, 0, 8, 0, 7); g.fill();
       g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = .7; g.beginPath(); g.moveTo(52, 0); g.lineTo(60, 0); g.stroke();
       g.fillStyle = 'rgba(160,165,175,.9)'; g.font = '400 8.5px Inter, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.fillText(`A G E N T   ${ag.num.split('').join(' ')}`, 64, -9);
-      g.fillStyle = fort ? '#fff' : '#eef0f4'; g.font = `${fort ? 500 : 400} 11.5px Inter, sans-serif`; g.fillText(ag.nom, 64, 5);
+      if (mob) { g.textAlign = 'center'; g.fillStyle = '#eef0f4'; g.font = '400 17px Inter, sans-serif'; g.fillText(ag.nom, 0, 34); }
+      else { g.fillText(`A G E N T   ${ag.num.split('').join(' ')}`, 64, -9);
+      g.fillStyle = fort ? '#fff' : '#eef0f4'; g.font = `${fort ? 500 : 400} 11.5px Inter, sans-serif`; g.fillText(ag.nom, 64, 5); }
       g.restore(); g.globalAlpha = 1;
       ag._x = sx; ag._y = sy;
     });
